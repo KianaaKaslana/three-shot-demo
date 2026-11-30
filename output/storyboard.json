@@ -1,0 +1,28 @@
+{
+  "character": {
+    "name": "Milo",
+    "body": "#3B82F6",
+    "scarf": "#FACC15",
+    "reference": "character.png"
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "scene": "living_room",
+      "action": "raise_cup",
+      "seconds": 2
+    },
+    {
+      "id": "S02",
+      "scene": "street",
+      "action": "walk",
+      "seconds": 2
+    },
+    {
+      "id": "S03",
+      "scene": "park",
+      "action": "wave",
+      "seconds": 2
+    }
+  ]
+}
