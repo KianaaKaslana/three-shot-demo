@@ -1,5 +1,6 @@
 import math
 import subprocess
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
@@ -17,6 +18,17 @@ SCENES = {
 }
 ACTIONS = {"raise_cup": "Raise a cup", "walk": "Take a walk", "wave": "Wave hello"}
 FONTS = {size: ImageFont.load_default(size=size) for size in (13, 20)}
+
+
+@lru_cache(maxsize=2)
+def character_label_font(ascii_only):
+    if not ascii_only:
+        for font_name in ("msyh.ttc", "NotoSansCJK-Regular.ttc", "PingFang.ttc"):
+            try:
+                return ImageFont.truetype(font_name, size=13)
+            except OSError:
+                continue
+    return FONTS[13]
 
 
 def ffmpeg(*args, data=None):
@@ -87,7 +99,7 @@ def make_frame(shot, name, body, scarf, phase):
     draw.rounded_rectangle((24, 24, 223, 78), radius=12, fill=INK)
     draw.text((38, 33), f"{shot.id}   /   {place}", fill="#BFCADC", font=FONTS[13])
     draw.text((38, 50), ACTIONS[shot.action], fill=PAPER, font=FONTS[20])
-    draw.text((25, 320), f"{name.upper()}  /  THREE SCENES", fill=PAPER, font=FONTS[13])
+    draw.text((25, 320), name, fill=PAPER, font=character_label_font(name.isascii()))
     draw.rounded_rectangle((25, 343, 615, 346), radius=2, fill="#98A4AC")
     draw.rounded_rectangle((25, 343, 28 + int(587 * phase), 346), radius=2, fill=PAPER)
     return frame
@@ -96,7 +108,8 @@ def make_frame(shot, name, body, scarf, phase):
 def render_reference(character, path):
     frame = Image.new("RGB", (360, 255), "#292544")
     draw = ImageDraw.Draw(frame)
-    draw.text((20, 15), f"{character.name}  /  CHARACTER REFERENCE", fill=PAPER, font=FONTS[13])
+    draw.text((20, 15), f"{character.name}  /  CHARACTER REFERENCE", fill=PAPER,
+              font=character_label_font(character.name.isascii()))
     draw_character(draw, 180, 129, character.body, character.scarf, "", 0)
     frame.save(path)
 
